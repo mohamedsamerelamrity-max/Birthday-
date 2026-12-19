@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#170f29">
+<title>A Birthday Surprise</title>
+<style>
+:root{--bg:#170f29;--pink:#ff8fc7;--lav:#bba2ff;--cream:#fff4fb;--muted:#d9cce8}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--cream)}
+body{background:radial-gradient(circle at 15% 15%,#482452 0,transparent 35%),radial-gradient(circle at 85% 80%,#29205a 0,transparent 38%),var(--bg);overflow-x:hidden}
+button,input,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:999px;padding:12px 20px;font-weight:700;background:linear-gradient(120deg,var(--pink),var(--lav));color:#24122e;box-shadow:0 8px 24px #0003}
+button.secondary{background:#ffffff14;color:var(--cream);border:1px solid #ffffff30;box-shadow:none}button:disabled{opacity:.45;cursor:not-allowed}
+.wrap{width:min(960px,92vw);margin:auto;padding:22px 0 50px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-weight:900;letter-spacing:.08em;color:var(--pink)}.pill{border:1px solid #ffffff2b;border-radius:99px;padding:7px 12px;color:var(--muted);font-size:12px}
+h1,h2,p{margin-top:0}h1{font-size:clamp(2rem,7vw,4rem);line-height:1.05;margin-bottom:12px}h2{font-size:clamp(1.5rem,4vw,2.2rem)}.muted{color:var(--muted)}.panel{background:#ffffff0d;border:1px solid #ffffff20;border-radius:24px;padding:22px;backdrop-filter:blur(12px);box-shadow:0 20px 60px #0002}
+.editor{margin-top:25px;display:grid;grid-template-columns:1fr 1fr;gap:18px}.field{margin:14px 0}.field label{display:block;font-weight:700;margin-bottom:7px}.field input[type=text],.field textarea{width:100%;border:1px solid #ffffff2c;border-radius:13px;background:#100b20;color:white;padding:12px;outline:none}.field textarea{min-height:90px;resize:vertical}.field input[type=file]{width:100%;color:var(--muted)}.hint{font-size:12px;color:#c8b8d8;margin-top:6px}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.preview{min-height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;position:relative;overflow:hidden}
+.preview h2{margin:12px 0}.preview .mini-env{font-size:88px;filter:drop-shadow(0 12px 18px #0005)}.thumbs{display:flex;gap:8px;flex-wrap:wrap}.thumbs img{width:64px;height:64px;object-fit:cover;border-radius:12px;border:2px solid #ffffff50}
+.screen{display:none;min-height:100vh;text-align:center;align-items:center;justify-content:center;padding:30px 18px;position:relative;overflow:hidden}.screen.active{display:flex;animation:fade .7s ease}.screen-inner{width:min(760px,100%);position:relative;z-index:2}.eyebrow{letter-spacing:.2em;text-transform:uppercase;color:var(--pink);font-size:12px;font-weight:800}.big{font-size:clamp(2.4rem,9vw,5.7rem);font-weight:900;line-height:1.02;margin:18px 0;background:linear-gradient(110deg,#fff,var(--pink),var(--lav));-webkit-background-clip:text;background-clip:text;color:transparent}.sub{font-size:clamp(1rem,3vw,1.25rem);color:var(--muted);line-height:1.7}
+.envelope{font-size:clamp(110px,25vw,190px);background:none;box-shadow:none;padding:0;animation:float 2.5s ease-in-out infinite;filter:drop-shadow(0 18px 24px #0006)}.envelope.open{animation:openEnv .8s forwards}
+.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:25px 0}.gallery img{width:100%;height:190px;object-fit:cover;border-radius:16px;border:1px solid #ffffff40;box-shadow:0 12px 25px #0004}
+.letter{white-space:pre-wrap;text-align:left;background:#fff5e9;color:#54374a;padding:25px;border-radius:8px 8px 20px 8px;box-shadow:0 18px 40px #0005;line-height:1.8;font-family:Georgia,serif;transform:rotate(-1deg);font-size:1.05rem}
+.cake{font-size:100px;animation:float 2s infinite}.nav{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:25px}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:5}.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#fff;color:#281630;padding:10px 16px;border-radius:99px;z-index:20;display:none;font-size:13px}
+@keyframes fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}@keyframes float{50%{transform:translateY(-12px)}}@keyframes openEnv{to{transform:scale(1.2) rotate(-8deg);opacity:0}}
+@media(max-width:700px){.editor{grid-template-columns:1fr}.panel{padding:17px}.preview{min-height:300px}}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<div class="wrap" id="editorView">
+ <div class="top"><div class="brand">✦ BIRTHDAY STUDIO</div><div class="pill">Your surprise • Your memories</div></div>
+ <section style="margin-top:34px">
+  <div class="eyebrow">Make it unforgettable</div><h1>Create a little<br><span style="color:var(--pink)">birthday magic.</span></h1>
+  <p class="muted">Customize the surprise, save it on this device, then press Start Birthday.</p>
+ </section>
+ <div class="editor">
+  <section class="panel">
+   <h2>✍️ Your details</h2>
+   <div class="field"><label for="person">Birthday person's name</label><input id="person" type="text" placeholder="e.g. Sara"></div>
+   <div class="field"><label for="intro">Opening message</label><textarea id="intro" placeholder="A little surprise made just for you..."></textarea></div>
+   <div class="field"><label for="letterText">Your personal letter</label><textarea id="letterText" placeholder="Write whatever you want them to read..."></textarea></div>
+   <div class="field"><label for="ending">Final wish</label><input id="ending" type="text" placeholder="May your year be full of beautiful things!"></div>
+   <div class="field"><label for="song">Choose your song (MP3, M4A, etc.)</label><input id="song" type="file" accept="audio/*"><div class="hint" id="songStatus">No song selected yet.</div></div>
+   <div class="field"><label for="photos">Choose photos</label><input id="photos" type="file" accept="image/*" multiple><div class="hint" id="photoStatus">You can select multiple images.</div><div class="thumbs" id="thumbs"></div></div>
+   <div class="actions"><button id="saveBtn">Save my surprise</button><button class="secondary" id="previewBtn">Preview</button><button id="startBtn">Start Birthday 🎁</button></div>
+   <p class="hint">Saved locally in this browser on this device. Use the same browser to reopen your saved setup.</p>
+  </section>
+  <section class="panel preview">
+   <div class="eyebrow">Live preview</div><div class="mini-env">💌</div><h2 id="prevName">Someone special...</h2><p class="muted" id="prevIntro">A little surprise made just for you.</p><div class="pill">5 magical moments • One special day</div>
+  </section>
+ </div>
+</div>
+<audio id="music" loop></audio>
+<main id="experience">
+ <section class="screen active" id="s0"><div class="screen-inner"><div class="eyebrow">A little surprise is waiting</div><div><button class="envelope" id="openEnvelope" aria-label="Open envelope">💌</button></div><h1 class="big">You've got mail!</h1><p class="sub">Tap the envelope to open your birthday surprise.</p><button id="openBtn">Open your letter</button></div></section>
+ <section class="screen" id="s1"><div class="screen-inner"><div class="eyebrow">Today is all about you</div><div class="big">Happy Birthday,<br><span class="personName">Someone special</span>! 🎉</div><p class="sub introText">A little surprise made just for you.</p><div class="nav"><button class="next" data-next="2">See our memories →</button></div></div></section>
+ <section class="screen" id="s2"><div class="screen-inner"><div class="eyebrow">Little moments, big memories</div><h2 class="big">A few favorite memories</h2><div class="gallery" id="gallery"></div><p class="sub">Every picture holds a little piece of happiness.</p><div class="nav"><button class="secondary back" data-prev="1">← Back</button><button class="next" data-next="3">A letter for you →</button></div></div></section>
+ <section class="screen" id="s3"><div class="screen-inner"><div class="eyebrow">From the heart</div><h2 class="big">A letter for you 💗</h2><div class="letter" id="letterDisplay">You make the world a little brighter.</div><div class="nav"><button class="secondary back" data-prev="2">← Back</button><button class="next" data-next="4">One last thing →</button></div></div></section>
+ <section class="screen" id="s4"><div class="screen-inner"><div class="eyebrow">Make a wish</div><div class="cake">🎂</div><h1 class="big">Keep shining!</h1><p class="sub" id="endingDisplay">May your year be full of beautiful things!</p><div class="nav"><button id="againBtn">Celebrate again ✨</button><button class="secondary" id="editBtn">Back to editor</button></div></div></section>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+const DB_NAME='BirthdaySurpriseDB', STORE='assets', KEY='birthday-assets';
+let photosData=[], songData=null, current=0, objectUrls=[];
+const defaults={person:'Someone special',intro:'A little surprise made just for you.',letterText:'You deserve all the happiness in the world. I hope this year brings you beautiful memories, big smiles, and everything you have been wishing for. Happy Birthday! 💗',ending:'May your year be full of beautiful things!'};
+function toast(msg){$('toast').textContent=msg;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2300)}
+function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,1);req.onupgradeneeded=()=>req.result.createObjectStore(STORE);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
+async function dbPut(value){const db=await openDB();return new Promise((res,rej)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put(value,KEY);tx.oncomplete=()=>{db.close();res()};tx.onerror=()=>{db.close();rej(tx.error)}})}
+async function dbGet(){const db=await openDB();return new Promise((res,rej)=>{const tx=db.transaction(STORE,'readonly'),req=tx.objectStore(STORE).get(KEY);req.onsuccess=()=>{db.close();res(req.result)};req.onerror=()=>{db.close();rej(req.error)}})}
+function readForm(){return {person:$('person').value.trim()||defaults.person,intro:$('intro').value.trim()||defaults.intro,letterText:$('letterText').value.trim()||defaults.letterText,ending:$('ending').value.trim()||defaults.ending,photos:photosData,song:songData}}
+function setForm(d){$('person').value=d.person||'';$('intro').value=d.intro||'';$('letterText').value=d.letterText||'';$('ending').value=d.ending||'';photosData=d.photos||[];songData=d.song||null;renderThumbs();$('songStatus').textContent=songData?'Saved song: '+songData.name:'No song selected yet.';updatePreview()}
+function renderThumbs(){$('thumbs').innerHTML='';photosData.forEach(p=>{const img=document.createElement('img');img.src=URL.createObjectURL(p.blob);objectUrls.push(img.src);$('thumbs').appendChild(img)});$('photoStatus').textContent=photosData.length?photosData.length+' photo(s) selected.':'You can select multiple images.'}
+function updatePreview(){$('prevName').textContent=$('person').value.trim()||'Someone special...';$('prevIntro').textContent=$('intro').value.trim()||defaults.intro}
+['person','intro'].forEach(id=>$(id).addEventListener('input',updatePreview));
+$('song').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;songData={name:f.name,type:f.type,blob:f};$('songStatus').textContent='Selected: '+f.name+' (save to keep it)';});
+$('photos').addEventListener('change',e=>{const files=[...e.target.files];photosData=files.map(f=>({name:f.name,type:f.type,blob:f}));renderThumbs()});
+$('saveBtn').onclick=async()=>{try{await dbPut(readForm());toast('Your surprise is saved on this device ✓')}catch(e){toast('Could not save. Try a smaller file or another browser.')}};
+async function loadSaved(){try{const d=await dbGet();if(d){setForm(d);toast('Your saved surprise is ready ✓')}}catch(e){console.warn(e)}}
+function go(n){document.querySelectorAll('.screen').forEach((s,i)=>s.classList.toggle('active',i===n));current=n;if(n===2)renderGallery();if(n===3)typeLetter();if(n===4)fireworks(5)}
+function renderGallery(){const g=$('gallery');g.innerHTML='';if(!photosData.length){g.innerHTML='<p class="sub">Add your favorite photos in the editor to see them here.</p>';return}photosData.forEach(p=>{const img=document.createElement('img');img.src=URL.createObjectURL(p.blob);g.appendChild(img)})}
+let typeTimer;function typeLetter(){clearInterval(typeTimer);const text=readForm().letterText;const el=$('letterDisplay');el.textContent='';let i=0;typeTimer=setInterval(()=>{el.textContent+=text.charAt(i++);if(i>=text.length)clearInterval(typeTimer)},22)}
+async function start(){const d=readForm();await dbPut(d).catch(()=>{});document.querySelectorAll('.personName').forEach(e=>e.textContent=d.person);document.querySelectorAll('.introText').forEach(e=>e.textContent=d.intro);$('endingDisplay').textContent=d.ending;$('letterDisplay').textContent=d.letterText;if(songData){const url=URL.createObjectURL(songData.blob);objectUrls.push(url);$('music').src=url;$('music').play().catch(()=>toast('Tap once more if your browser blocks audio.'))}go(0);fireworks(3)}
+$('openBtn').onclick=$('openEnvelope').onclick=()=>{const env=$('openEnvelope');env.classList.add('open');$('music').play().catch(()=>{});fireworks(4);setTimeout(()=>go(1),650)};
+document.querySelectorAll('.next').forEach(b=>b.onclick=()=>go(+b.dataset.next));document.querySelectorAll('.back').forEach(b=>b.onclick=()=>go(+b.dataset.prev));
+$('startBtn').onclick=()=>{start();$('editorView').style.display='none';$('experience').style.display='block'};
+$('previewBtn').onclick=()=>{const d=readForm();document.querySelectorAll('.personName').forEach(e=>e.textContent=d.person);document.querySelectorAll('.introText').forEach(e=>e.textContent=d.intro);$('endingDisplay').textContent=d.ending;$('letterDisplay').textContent=d.letterText;$('editorView').style.display='none';$('experience').style.display='block';go(0)};
+$('editBtn').onclick=()=>{$('experience').style.display='none';$('editorView').style.display='block';$('music').pause()};
+$('againBtn').onclick=()=>{fireworks(6);go(0)};
+$('experience').style.display='none';
+const canvas=$('fx'),ctx=canvas.getContext('2d');let particles=[],raf;
+function resize(){canvas.width=innerWidth*devicePixelRatio;canvas.height=innerHeight*devicePixelRatio;ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0)}addEventListener('resize',resize);resize();
+function fireworks(bursts=2){for(let b=0;b<bursts;b++){setTimeout(()=>{const x=Math.random()*innerWidth,y=Math.random()*innerHeight*.55+30;for(let i=0;i<65;i++){const a=Math.PI*2*i/65,v=1.5+Math.random()*4;particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:65+Math.random()*25,h:Math.random()*360})}},b*260)}if(!raf)animate()}
+function animate(){ctx.clearRect(0,0,innerWidth,innerHeight);particles=particles.filter(p=>p.life>0);particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.035;p.vx*=.99;p.life--;ctx.fillStyle=`hsla(${p.h},100%,75%,${p.life/90})`;ctx.beginPath();ctx.arc(p.x,p.y,2.2,0,Math.PI*2);ctx.fill()});if(particles.length)raf=requestAnimationFrame(animate);else{cancelAnimationFrame(raf);raf=null;ctx.clearRect(0,0,innerWidth,innerHeight)}}
+loadSaved();
+</script>
+</body>
+</html>
